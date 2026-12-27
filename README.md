@@ -14,18 +14,18 @@ Solution structure (same as the course projects):
 ## Run
 
 ```bash
-dotnet tool install --global dotnet-ef   # once
 cd MVC
-dotnet ef migrations add v1 --project ../APP --startup-project .
-dotnet ef database update --project ../APP --startup-project .
 dotnet run
 ```
 
-Then open `/Db/Seed` once to insert sample data.
+`MVC/DB.db` already includes the tables and sample data. `/Db/Seed` resets the database to the initial sample data (optional).
+
+Login users: `admin` / `admin` (Admin role), `user` / `user` (User role).
 
 ## Phases
 
 - Phase 1: CRUD operations for all entities 
+- Final Phase: Cookie Authentication, Authorization (Admin and User roles) and Session (Temp Books)
 
 ## Team
 

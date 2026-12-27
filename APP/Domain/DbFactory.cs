@@ -40,6 +40,14 @@ namespace APP.Domain
             db.Books.RemoveRange(books);
             var authors = db.Authors.ToList();
             db.Authors.RemoveRange(authors);
+            var userRoles = db.UserRoles.ToList();
+            db.UserRoles.RemoveRange(userRoles);
+            var roles = db.Roles.ToList();
+            db.Roles.RemoveRange(roles);
+            var users = db.Users.ToList();
+            db.Users.RemoveRange(users);
+            var statuses = db.Statuses.ToList();
+            db.Statuses.RemoveRange(statuses);
             db.SaveChanges();
 
             // Reset identity columns (for SQLite):
@@ -52,6 +60,14 @@ namespace APP.Domain
                 "SET SEQ=0 WHERE NAME='Books'");
             db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE " +
                 "SET SEQ=0 WHERE NAME='Authors'");
+            db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE " +
+                "SET SEQ=0 WHERE NAME='UserRoles'");
+            db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE " +
+                "SET SEQ=0 WHERE NAME='Roles'");
+            db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE " +
+                "SET SEQ=0 WHERE NAME='Users'");
+            db.Database.ExecuteSqlRaw("UPDATE SQLITE_SEQUENCE " +
+                "SET SEQ=0 WHERE NAME='Statuses'");
 
             // Insert new data:
             // Genres:
@@ -115,6 +131,48 @@ namespace APP.Domain
                 }
             });
             db.Authors.Add(new Author { FirstName = "Orhan", LastName = "Pamuk" });
+            db.SaveChanges();
+
+            // Roles:
+            var role = new Role() { Name = "Admin" };
+            db.Roles.Add(role);
+            // Role may also be written instead of Role()
+            role = new Role { Name = "User" };
+            db.Roles.Add(role);
+            db.SaveChanges(); // commit changes to the database
+            // Statuses with Users:
+            db.Statuses.Add(new Status
+            {
+                Title = "Active",
+                Users = new List<User>
+                {
+                    new User
+                    {
+                        UserName = "admin",
+                        Password = "admin",
+                        RegistrationDate = new DateTime(
+                            2026, 7, 16, 20, 57, 45),
+                        UserRoles = new List<UserRole>
+                        {
+                            new UserRole { RoleId = db.Roles.Single(
+                                r => r.Name == "Admin").Id }
+                        }
+                    },
+                    new User
+                    {
+                        UserName = "user",
+                        Password = "user",
+                        RegistrationDate = DateTime.Parse(
+                            "07/16/2026 20:58:13", new CultureInfo("en-US")),
+                        UserRoles = new List<UserRole>
+                        {
+                            new UserRole { RoleId = db.Roles.Single(
+                                r => r.Name == "User").Id }
+                        }
+                    }
+                }
+            });
+            db.Statuses.Add(new Status { Title = "Inactive" });
             db.SaveChanges();
         }
     }

@@ -3,11 +3,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using CORE.Services;
 using APP.Models;
+using Microsoft.AspNetCore.Authorization;
 
 // Generated from Custom MVC Template.
 
 namespace MVC.Controllers
 {
+    [Authorize]
     public class AuthorsController : Controller
     {
         // Service injections:
@@ -68,6 +70,7 @@ namespace MVC.Controllers
         }
 
         // GET: Authors/Create
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
             SetViewData(); // set ViewData dictionary to carry extra data other than the model to the view
@@ -76,6 +79,7 @@ namespace MVC.Controllers
 
         // POST: Authors/Create
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create(AuthorRequest author)
         {
             if (ModelState.IsValid) // check data annotation validation errors in the request
@@ -94,6 +98,7 @@ namespace MVC.Controllers
         }
 
         // GET: Authors/Edit/5
+        [Authorize(Roles = "Admin")]
         public IActionResult Edit(int id)
         {
             // Get item to edit service logic:
@@ -104,6 +109,7 @@ namespace MVC.Controllers
 
         // POST: Authors/Edit
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult Edit(AuthorRequest author)
         {
             if (ModelState.IsValid) // check data annotation validation errors in the request
@@ -122,6 +128,7 @@ namespace MVC.Controllers
         }
 
         // GET: Authors/Delete/5
+        [Authorize(Roles = "Admin")]
         public IActionResult Delete(int id)
         {
             // Get item to delete service logic:
@@ -131,6 +138,7 @@ namespace MVC.Controllers
 
         // POST: Authors/Delete
         [HttpPost, ValidateAntiForgeryToken, ActionName("Delete")]
+        [Authorize(Roles = "Admin")]
         public IActionResult DeleteConfirmed(int id)
         {
             // Delete item service logic:

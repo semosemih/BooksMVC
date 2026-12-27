@@ -1,7 +1,11 @@
+using APP.Authentication.Services;
 using APP.Domain;
 using APP.Models;
 using APP.Services;
+using CORE.Authentication.Services;
 using CORE.Services;
+using CORE.Session.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +17,37 @@ builder.Services.AddDbContext<DbContext, Db>(options => options.UseSqlite(
 builder.Services.AddScoped<IService<GenreRequest, GenreResponse>, GenreService>();
 builder.Services.AddScoped<IService<AuthorRequest, AuthorResponse>, AuthorService>();
 builder.Services.AddScoped<IService<BookRequest, BookResponse>, BookService>();
+builder.Services.AddScoped<IService<RoleRequest, RoleResponse>, RoleService>();
+builder.Services.AddScoped<IService<UserRequest, UserResponse>, UserService>();
+builder.Services.AddScoped<IService<StatusRequest, StatusResponse>, StatusService>();
+
+// Authentication and Session:
+builder.Services.AddHttpContextAccessor();
+
+// Authentication:
+builder.Services.AddScoped<ICookieAuthService, CookieAuthService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+// Session:
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+});
+
+builder.Services.AddScoped<SessionService>();
+builder.Services.AddScoped<BookSessionService>();
+
+// Authentication:
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Login";
+        // changed from /Auth/Login to /Login since route will be changed for action
+        options.AccessDeniedPath = "/Login";
+        // changed from /Auth/Login to /Login since route will be changed for action
+        options.ExpireTimeSpan = TimeSpan.FromHours(1);
+        options.SlidingExpiration = true;
+    });
 
 builder.Services.AddControllersWithViews();
 
@@ -31,7 +66,11 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseAuthentication();
+
 app.UseAuthorization();
+
+app.UseSession();
 
 app.MapControllerRoute(
     name: "default",
